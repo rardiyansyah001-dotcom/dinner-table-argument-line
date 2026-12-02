@@ -2,12 +2,15 @@
 // https://make.fun/bounty/u-hamsyh-the-dinner-table-argument-line-7ea9b9b1
 // Writes the one-line entry to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output).
 // Deterministic: same bytes on every run. No trailing newline.
+// Revision of the R1 entry (rank 437/2289): the salt line scored 600992 and
+// missed the top-80 final cut, so this version states a bolder, more
+// universal opinion — the bread outshining the meal indicts the whole table.
 
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const LINE =
-  "Anyone who salts their food before tasting it has already decided the cook is guilty.";
+  "The best thing on this table is the bread, and that is an indictment of everything else here.";
 
 const MAX_CHARS = 180;
 
@@ -24,6 +27,11 @@ if (line.length === 0 || line.length > MAX_CHARS) {
 }
 if (line.includes("\n") || line.includes("\r")) {
   fail("line must not contain a line break");
+}
+// Single sentence: no sentence-ending punctuation before the final period.
+const body = line.endsWith(".") ? line.slice(0, -1) : line;
+if (/[.!?]/.test(body)) {
+  fail("line must be a single sentence");
 }
 const bytes = Buffer.from(line, "utf8");
 if (bytes.length > MAX_CHARS) {
