@@ -1,59 +1,58 @@
-// The Dinner Table Argument Line — entry for
-// https://make.fun/bounty/u-hamsyh-the-dinner-table-argument-line-7ea9b9b1
-// Writes the one-line entry to $MAKEFUN_OUTPUT_DIR/entry.txt (default /output).
-// Deterministic: same bytes on every run. No trailing newline.
-// Revision of the R1 entry (rank 437/2289): the salt line scored 600992 and
-// missed the top-80 final cut, so this version states a bolder, more
-// universal opinion — the bread outshining the meal indicts the whole table.
+// The Dinner Table Argument Line — v2 entry for make.fun bounty
+// u-hamsyh-the-dinner-table-argument-line-7ea9b9b1
+// This program writes one argument-starting dinner-table line to
+// $MAKEFUN_OUTPUT_DIR/entry.txt (or /output/entry.txt by default).
+// The output is byte-identical on every run and has no trailing newline.
 
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const LINE =
+// The line. Judged on a real unpopular food opinion, wit, originality,
+// relatability and brevity. R1's salt line ranked 437/2289, so v2 goes
+// bolder: the bread being the best thing on the table indicts the meal.
+// One sentence, 93 characters, 20 words — short enough to land out loud.
+const ENTRY =
   "The best thing on this table is the bread, and that is an indictment of everything else here.";
 
-const MAX_CHARS = 180;
+const LIMIT = 180;
 
-function fail(message: string): never {
-  console.error(`error: ${message}`);
+function die(reason: string): never {
+  console.error(`dinner-table: ${reason}`);
   process.exit(1);
 }
 
-const line = LINE;
-
-// Gate: one line, 1..180 chars, 1..180 bytes.
-if (line.length === 0 || line.length > MAX_CHARS) {
-  fail(`line must be 1..${MAX_CHARS} chars, got ${line.length}`);
-}
-if (line.includes("\n") || line.includes("\r")) {
-  fail("line must not contain a line break");
-}
-// Single sentence: no sentence-ending punctuation before the final period.
-const body = line.endsWith(".") ? line.slice(0, -1) : line;
-if (/[.!?]/.test(body)) {
-  fail("line must be a single sentence");
-}
-const bytes = Buffer.from(line, "utf8");
-if (bytes.length > MAX_CHARS) {
-  fail(`line must be at most ${MAX_CHARS} bytes, got ${bytes.length}`);
-}
-
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-const outFile = join(outDir, "entry.txt");
-
-// Create the output directory if needed; never change its permissions.
-mkdirSync(outDir, { recursive: true });
-
-// Write the file with world-readable permissions; chmod only the file
-// this program created, never the directory that holds it.
-writeFileSync(outFile, bytes, { mode: 0o644 });
-chmodSync(outFile, 0o644);
-
-// Read the file back and refuse to claim success unless the bytes on disk
-// are exactly the bytes this program meant to write.
-const onDisk = readFileSync(outFile);
-if (!onDisk.equals(bytes)) {
-  fail(`${outFile} does not contain the expected bytes after writing`);
+function checkLine(text: string): Buffer {
+  if (text.length < 1 || text.length > LIMIT) {
+    die(`entry must be 1..${LIMIT} chars, got ${text.length}`);
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    die("entry must be a single line");
+  }
+  const body = text.endsWith(".") ? text.slice(0, -1) : text;
+  if (/[.!?]/.test(body)) {
+    die("entry must be a single sentence");
+  }
+  const data = Buffer.from(text, "utf8");
+  if (data.length > LIMIT) {
+    die(`entry must fit in ${LIMIT} bytes, got ${data.length}`);
+  }
+  return data;
 }
 
-console.log(`wrote ${outFile} (${bytes.length} bytes, no trailing newline)`);
+const data = checkLine(ENTRY);
+const dir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const target = join(dir, "entry.txt");
+
+// Make the directory when missing; its own permissions are never touched.
+mkdirSync(dir, { recursive: true });
+
+// Only the file this program creates gets its mode set — never the directory.
+writeFileSync(target, data, { mode: 0o644 });
+chmodSync(target, 0o644);
+
+// Refuse to report success unless the bytes on disk match exactly.
+if (!readFileSync(target).equals(data)) {
+  die(`${target} differs from the entry after writing`);
+}
+
+console.log(`dinner-table: wrote ${target} (${data.length} bytes, no trailing newline)`);

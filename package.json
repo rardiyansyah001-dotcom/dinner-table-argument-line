@@ -1,1 +1,8 @@
-{"description":"One sharp, funny sentence arguing an unpopular food opinion — a make.fun bounty entry.","license":"MIT","name":"dinner-table-argument-line","private":true,"type":"module","version":"1.0.0"}
+{
+  "description": "One sharp, funny sentence arguing an unpopular food opinion \u2014 a make.fun bounty entry.",
+  "license": "MIT",
+  "name": "dinner-table-argument-line",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0"
+}
